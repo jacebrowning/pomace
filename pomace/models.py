@@ -170,10 +170,11 @@ class Action:
 
     def _trying_locators(self, *args, **kwargs) -> bool:
         if self._verb == Verb.TYPE:
-            if "_" in self.name:
-                function = shared.client.type_key_with_modifier(self.name.split("_"))
+            names = shared.split_key_names(self.name)
+            if len(names) > 1:
+                function = shared.client.type_key_with_modifier(names)
             else:
-                function = shared.client.type_key(self.name)
+                function = shared.client.type_key(names[0])
             self._perform_action(function, *args, **kwargs)
             return False
 

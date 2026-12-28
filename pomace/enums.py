@@ -68,7 +68,7 @@ class Verb(Enum):
             return False
         # TODO: name should be validated somewhere else
         if value == "type" and not all(
-            hasattr(Keys, n.upper()) for n in name.split("_")
+            hasattr(Keys, n.upper()) for n in shared.split_key_names(name)
         ):
             return False
         return True
