@@ -13,6 +13,26 @@ __all__ = ["browser", "client", "linebreak"]
 browser: GenericBrowser = None
 linebreak: bool = True
 
+_ARROW_DIRECTIONS = {"down", "up", "left", "right"}
+
+
+def split_key_names(name: str) -> List[str]:
+    """Treat an arrow name at the end of a key chord as a single key."""
+    names = name.split("_")
+    if len(names) >= 2:
+        first, second = (part.lower() for part in names[-2:])
+        if first == "arrow" and second in _ARROW_DIRECTIONS:
+            names[-2:] = [second]
+        elif second == "arrow" and first in _ARROW_DIRECTIONS:
+            names[-2:] = [first]
+    return names
+
+
+def _playwright_key(name: str) -> str:
+    if name.lower() in _ARROW_DIRECTIONS:
+        return f"Arrow{name.capitalize()}"
+    return name.capitalize()
+
 
 class _Client:
     @property
@@ -78,7 +98,7 @@ class _Client:
 
     def type_key(self, name: str) -> Callable:
         if isinstance(browser, PlaywrightBrowser):
-            key = name.capitalize()
+            key = _playwright_key(name)
             return lambda: self.page.keyboard.press(key)
 
         key = getattr(Keys, name.upper())
@@ -89,7 +109,7 @@ class _Client:
             raise ValueError("Multiple modifier keys are not yet supported")
 
         if isinstance(browser, PlaywrightBrowser):
-            keys = "+".join(name.capitalize() for name in names)
+            keys = "+".join(_playwright_key(name) for name in names)
             return lambda: self.page.keyboard.press(keys)
 
         modifier = getattr(Keys, names[0].upper())
