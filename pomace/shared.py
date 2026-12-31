@@ -85,12 +85,12 @@ class _Client:
         return ActionChains(browser.driver).send_keys(key).perform
 
     def type_key_with_modifier(self, names: List[str]) -> Callable:
-        if len(names) > 2:
-            raise ValueError("Multiple modifier keys are not yet supported")
-
         if isinstance(browser, PlaywrightBrowser):
             keys = "+".join(name.capitalize() for name in names)
             return lambda: self.page.keyboard.press(keys)
+
+        if len(names) > 2:
+            raise ValueError("Multiple modifier keys are not yet supported")
 
         modifier = getattr(Keys, names[0].upper())
         key = getattr(Keys, names[1].upper())
